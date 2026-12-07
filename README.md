@@ -96,7 +96,7 @@ the GitHub Pages index (below). The automation's run list links to the sessions.
 ```sh
 # 0. the exe: release binary (Linux x86-64), or build it (~10 min cold)
 curl -fsSL https://github.com/Open-MBEE/devin-automation/releases/latest/download/session-report-linux-x86_64 -o ~/bin/session-report && chmod +x ~/bin/session-report
-#    fallback: git clone https://github.com/Open-MBEE/devin-automation && cd devin-automation/cli && lake build  → cli/.lake/build/bin/session-report
+#    fallback: git clone https://github.com/Open-MBEE/devin-automation && cd devin-automation && lake -d cli build  → cli/.lake/build/bin/session-report
 # 1. collect (DEVIN_API_KEY in the environment; DEVIN_API_BASE defaults to https://api.devin.ai/v3)
 session-report collect --start 2026-11-02 --end 2026-11-09 --tz Europe/Paris --user user-… --org org-… --out ~/report/raw.json
 # 2. build: Markdown + report JSON (for the HTML) + tables JSON + YAML tables, all under --out
