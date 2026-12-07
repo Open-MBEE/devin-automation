@@ -1,0 +1,24 @@
+%YAML 1.2
+---
+-
+  project: widgets
+  sessions: 1
+  sessions_created: 1
+  working_seconds: 4500
+  acus_in_window: 4.960000
+  acus_spilling: 0.000000
+  acus_older: 0.000000
+  actions: 2
+  actions_capped: false
+  prs_opened: 1
+-
+  project: (no repository)
+  sessions: 1
+  sessions_created: 1
+  working_seconds: 1800
+  acus_in_window: 0.500000
+  acus_spilling: 0.000000
+  acus_older: 0.000000
+  actions: 0
+  actions_capped: false
+  prs_opened: 0
