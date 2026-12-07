@@ -6,19 +6,42 @@ public import SessionReport.Api
 # `same-tables EXPECTED ACTUAL`
 
 Exits 0 when two published reports (each a directory of the five YAML tables, or a
-`tables-<slug>.json`) decode to the same values.  The comparison is `BEq` on the decoded tables (floats
-by value, not by their six-decimal spelling), so how
+`tables-<slug>.json`) decode to the same values.  The comparison is on the decoded tables, so how
 the YAML is laid out does not matter; a differing value names its table.
+
+Floats are the same when they are within `floatTolerance` of each other, relative to the larger:
+two spellings of one decimal (`0.3`, `3e-1`) can decode to adjacent floats, far closer than two
+values the tables can tell apart at their six decimals.
 -/
 
-open SessionReport L4YAML
+open SessionReport
+
+/-- Relative distance under which two floats are one value: a few thousand rounding units. -/
+def floatTolerance : Float := 1e-12
+
+def sameFloat (a b : Float) : Bool :=
+  a == b || (a - b).abs ≤ floatTolerance * max a.abs b.abs
+
+def sameRows {α : Type} (same : α → α → Bool) (a b : Array α) : Bool :=
+  a.size == b.size && (a.zip b).all fun (x, y) => same x y
+
+/-- The float fields within tolerance, every other field equal. -/
+def sameProjectTotal (a b : ProjectTotal) : Bool :=
+  sameFloat a.acus_in_window b.acus_in_window && sameFloat a.acus_spilling b.acus_spilling &&
+  sameFloat a.acus_older b.acus_older &&
+  { a with acus_in_window := 0, acus_spilling := 0, acus_older := 0 } ==
+    { b with acus_in_window := 0, acus_spilling := 0, acus_older := 0 }
+
+/-- The float field within tolerance, every other field equal. -/
+def sameSession (a b : Session) : Bool :=
+  sameFloat a.acus b.acus && { a with acus := 0 } == { b with acus := 0 }
 
 /-- The names of the tables whose values differ. -/
 def differing (a b : Tables) : List String :=
   [("report", a.report == b.report),
-   ("project_totals", a.project_totals == b.project_totals),
+   ("project_totals", sameRows sameProjectTotal a.project_totals b.project_totals),
    ("working_by_day", a.working_by_day == b.working_by_day),
-   ("sessions", a.sessions == b.sessions),
+   ("sessions", sameRows sameSession a.sessions b.sessions),
    ("session_days", a.session_days == b.session_days)]
     |>.filterMap fun (name, same) => if same then none else some name
 
