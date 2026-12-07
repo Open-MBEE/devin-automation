@@ -123,6 +123,26 @@ flat rows meant for pandas/DuckDB/jq: `project_totals`, `working_by_day`,
 document written by L4YAML's verified dumper and re-readable with
 `session-report check`.
 
+### Use the tables from another Lean package
+
+```lean
+module
+
+public import SessionReport.Api
+
+def sessionCount (dir : System.FilePath) : IO Nat := do
+  return (← SessionReport.readTables dir).sessions.size
+```
+
+[SessionReport/Api.lean](SessionReport/Api.lean) is the slim public root for a package that only
+*uses* published reports: the typed tables of `SessionReport/Schema.lean`, `readTables` over a
+`reports/<slug>/` directory or a `tables-<slug>.json`, `writeTables`, and L4YAML's own public root
+`L4YAML.Api`. The umbrella `import SessionReport` additionally brings what computes a report (the
+collector output, the builder, the project filter); import it to build or filter one. Neither root
+imports the libcurl bindings or the command line, so a consumer does not link libcurl. A consumer
+that documents its API with doc-gen4 gets pages for the modules of the root it imports.
+`Tests/Guards/ApiRoot.lean`, built by `lake build`, checks the root's names and its import closure.
+
 ### Filter a report by project
 
 `session-report filter` rebuilds a published report over a list of projects only — the same

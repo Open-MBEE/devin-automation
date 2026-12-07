@@ -25,3 +25,9 @@ lean_lib SessionReport where
 lean_exe «session-report» where
   root := `SessionReport.Main
   moreLinkArgs := #[libcurlSharedLib]
+
+-- Compile-time guards; a default target, so `lake build` runs them.
+@[default_target]
+lean_lib Tests where
+  roots := #[`Tests.Guards.ApiRoot]
+  requiresModuleSystem := true

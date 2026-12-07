@@ -3,7 +3,7 @@ module
 public import SessionReport.Build
 public import SessionReport.Filter
 public import SessionReport.Http
-public import L4YAML.Api
+public import SessionReport.Api
 
 @[expose] public section
 
@@ -43,26 +43,16 @@ def usage : String :=
   "defaults: --raw ~/report/raw.json --out ~/report --tz $TZ (else UTC) --who $USER --group name --name filtered\n" ++
   "          --base-url https://app.devin.ai/sessions/ --owners (none: only PRs and @repos: name a project)"
 
-def directives : Array Directive := #[.yaml "1.2"]
-
-def writeTable {α : Type} [ToYaml α] (dir : System.FilePath) (name : String) (v : α) : IO Unit := do
-  let text := dumpTypedDocument v {} directives
-  IO.FS.writeFile (dir / (name ++ ".yaml")) (text ++ "\n")
-
-def writeTables (dir : System.FilePath) (t : Tables) : IO Unit := do
-  IO.FS.createDirAll dir
-  writeTable dir "report" t.report
-  writeTable dir "project_totals" t.project_totals
-  writeTable dir "working_by_day" t.working_by_day
-  writeTable dir "sessions" t.sessions
-  writeTable dir "session_days" t.session_days
+/-- `writeTables`, then the line the commands print. -/
+def exportTables (dir : System.FilePath) (t : Tables) : IO Unit := do
+  writeTables dir t
   IO.println s!"wrote {dir}/{"{"}report,project_totals,working_by_day,sessions,session_days{"}"}.yaml"
 
 def yamlCmd (input : System.FilePath) (outDir : System.FilePath) : IO UInt32 := do
   let text ← IO.FS.readFile input
   match parseAs ReportFile text with
   | .error e => IO.eprintln s!"{input}: not a tables JSON of the session-report schema: {e}"; return 1
-  | .ok file => writeTables outDir file.tables; return 0
+  | .ok file => exportTables outDir file.tables; return 0
 
 def checkOne (p : System.FilePath) : IO Bool := do
   let text ← IO.FS.readFile p
@@ -148,23 +138,9 @@ def buildCmd (args : List String) : IO UInt32 := do
   let tables := Build.tables ctx rows
   IO.FS.writeFile (out / s!"report-{ctx.slug}.json") ((Build.reportJson ctx rows).pretty ++ "\n")
   IO.FS.writeFile (out / s!"tables-{ctx.slug}.json") ((Build.tablesFileJson tables).pretty ++ "\n")
-  writeTables (out / "yaml" / ctx.slug) tables
+  exportTables (out / "yaml" / ctx.slug) tables
   IO.println s!"wrote {out}/devin-report-{ctx.slug}.md, report-{ctx.slug}.json and tables-{ctx.slug}.json: {rows.size} sessions"
   return 0
-
-/-- The five tables of a published report directory (`reports/<slug>/*.yaml`) or of a `tables-<slug>.json`. -/
-def readTables (p : System.FilePath) : IO Tables := do
-  if p.extension == some "json" then
-    match parseAs ReportFile (← IO.FS.readFile p) with
-    | .error e => throw (IO.userError s!"{p}: not a tables JSON of the session-report schema: {e}")
-    | .ok f => return f.tables
-  let table {α : Type} [FromYaml α] (name : String) : IO α := do
-    let f := p / (name ++ ".yaml")
-    match parseAs α (← IO.FS.readFile f) with
-    | .error e => throw (IO.userError s!"{f}: {e}")
-    | .ok v => pure v
-  return { report := ← table "report", project_totals := ← table "project_totals", working_by_day := ← table "working_by_day",
-           sessions := ← table "sessions", session_days := ← table "session_days" }
 
 def writeReport (out : System.FilePath) (ctx : Build.Ctx) (rows : Array Build.Row) : IO Unit := do
   IO.FS.createDirAll out
@@ -172,7 +148,7 @@ def writeReport (out : System.FilePath) (ctx : Build.Ctx) (rows : Array Build.Ro
   let tables := Build.tables ctx rows
   IO.FS.writeFile (out / s!"report-{ctx.slug}.json") ((Build.reportJson ctx rows).pretty ++ "\n")
   IO.FS.writeFile (out / s!"tables-{ctx.slug}.json") ((Build.tablesFileJson tables).pretty ++ "\n")
-  writeTables (out / "yaml" / ctx.slug) tables
+  exportTables (out / "yaml" / ctx.slug) tables
   IO.println s!"wrote {out}/devin-report-{ctx.slug}.md, report-{ctx.slug}.json and tables-{ctx.slug}.json: {rows.size} sessions"
 
 def filterCmd (args : List String) : IO UInt32 := do
