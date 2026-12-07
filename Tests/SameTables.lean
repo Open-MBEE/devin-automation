@@ -24,7 +24,13 @@ def sameFloat (a b : Float) : Bool :=
   a == b || (a.isNaN && b.isNaN) ||
     (a.isFinite && b.isFinite && (a - b).abs ≤ floatTolerance * max a.abs b.abs)
 
-#guard sameFloat 0.3 (3 / 10) && sameFloat 0 0 && sameFloat (0/0) (0/0) && sameFloat (1/0) (1/0)
+/-- The float after `a`: what a second spelling of one decimal can decode to. -/
+def nextFloat (a : Float) : Float := Float.ofBits (a.toBits + 1)
+
+-- Unequal floats inside the tolerance are the same; just outside it they are not.
+#guard 0.3 != nextFloat 0.3 && sameFloat 0.3 (nextFloat 0.3) && sameFloat (nextFloat 4.96) 4.96
+#guard sameFloat 1 (1 + 5e-13) && !sameFloat 1 (1 + 2e-12)
+#guard sameFloat 0 0 && sameFloat (0/0) (0/0) && sameFloat (1/0) (1/0)
 #guard !sameFloat 4.96 4.9600001 && !sameFloat (1/0) 4.96 && !sameFloat 4.96 (1/0)
 #guard !sameFloat (1/0) (-1/0) && !sameFloat (0/0) 4.96 && !sameFloat (0/0) (1/0)
 
