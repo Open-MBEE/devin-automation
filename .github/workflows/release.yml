@@ -22,7 +22,8 @@ jobs:
           test: false
           use-github-cache: true
       # lean-action saves `.lake` before the next step runs: cache what that step adds.
-      - uses: actions/cache@v4
+      - id: cli-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             cli/.lake
@@ -32,6 +33,14 @@ jobs:
       - name: Build the command line (the package in cli/)
         run: lake build
         working-directory: cli
+      # saved here, not in a post step, so a later failure does not lose the build
+      - if: steps.cli-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            cli/.lake
+            .lake/packages/Curl
+          key: ${{ steps.cli-cache.outputs.cache-primary-key }}
       - name: Smoke test
         run: |
           cli/.lake/build/bin/session-report --version
