@@ -37,8 +37,10 @@ helpers (`SessionReport.Time`, `SessionReport.Str`, the latter adding declaratio
 or write one, and to document a consumer's API (doc-gen4 over this root generates pages for its
 import closure only).
 
-Neither root imports `SessionReport.Http` (the libcurl bindings of package `Curl`, which need the
-system library at link time) or `SessionReport.Main` (the `session-report` command line).
+Neither root imports `SessionReport.Http` (the libcurl bindings of package `Curl`) or
+`SessionReport.Main` (the `session-report` command line), so an executable built on either root
+needs no libcurl to link or run.  Its build still compiles the C++ wrapper of package `Curl`: Lake
+builds the `extern_lib` of every package this one requires, whatever the consumer imports.
 
 `Tests/Guards/ApiRoot.lean` pins the modules of this package in the closure of this root, checks
 that none of package `Curl` is among them, and checks that every name listed above resolves

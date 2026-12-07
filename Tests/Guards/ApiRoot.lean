@@ -13,7 +13,8 @@ downstream package does, and checks the two claims that root makes:
    `FromYaml`/`ToYaml` deriving handlers are registered for the importer;
 2. the modules of this package in its import closure are exactly the pinned ones, and no module
    of package `Curl` is in it — the umbrella `SessionReport` adds the builder, and only the
-   `session-report` executable links libcurl.
+   `session-report` executable needs libcurl.  (This is about modules: Lake still compiles the
+   `Curl` wrapper archive for any executable of a package that requires this one.)
 
 The closure is read off this module's own environment header, so it is the set of modules Lean
 loaded, not a list of `import` lines.

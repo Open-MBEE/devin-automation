@@ -31,3 +31,8 @@ lean_exe «session-report» where
 lean_lib Tests where
   roots := #[`Tests.Guards.ApiRoot]
   requiresModuleSystem := true
+
+-- `same-tables EXPECTED ACTUAL`: two reports decode to the same tables (the release smoke test).
+@[default_target]
+lean_exe «same-tables» where
+  root := `Tests.SameTables

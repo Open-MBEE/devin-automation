@@ -139,7 +139,10 @@ def sessionCount (dir : System.FilePath) : IO Nat := do
 `reports/<slug>/` directory or a `tables-<slug>.json`, `writeTables`, and L4YAML's own public root
 `L4YAML.Api`. The umbrella `import SessionReport` additionally brings what computes a report (the
 collector output, the builder, the project filter); import it to build or filter one. Neither root
-imports the libcurl bindings or the command line, so a consumer does not link libcurl. A consumer
+imports the libcurl bindings or the command line, so a consumer's code never reaches libcurl and its
+executable needs no libcurl to link or run. Its build still compiles leanCurl's C++ wrapper (Lake
+builds the `extern_lib` of every package a package requires, whatever is imported), so it needs a
+C++ compiler. A consumer
 that documents its API with doc-gen4 gets pages for the modules of the root it imports.
 `Tests/Guards/ApiRoot.lean`, built by `lake build`, checks the root's names and its import closure.
 
