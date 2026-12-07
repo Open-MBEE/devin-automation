@@ -2,7 +2,7 @@ module
 
 public import SessionReport.Build
 public import SessionReport.Filter
-public import SessionReport.Http
+public import SessionReportCli.Http
 public import SessionReport.Api
 
 @[expose] public section

@@ -21,18 +21,21 @@ jobs:
           build: true
           test: false
           use-github-cache: true
+      - name: Build the command line (the package in cli/)
+        run: lake build
+        working-directory: cli
       - name: Smoke test
         run: |
-          .lake/build/bin/session-report --version
-          .lake/build/bin/session-report check reports/2026-11-02-week/*.yaml
+          cli/.lake/build/bin/session-report --version
+          cli/.lake/build/bin/session-report check reports/2026-11-02-week/*.yaml
           # raw collector JSON → fresh tables → re-read against the schema → same values as the expected tables (layout aside)
-          .lake/build/bin/session-report build --kind daily --start 2026-01-05 --end 2026-01-06 --raw test/fixtures/raw.json --out "$RUNNER_TEMP/report" --who "Example User" --tz UTC --owners example-org
-          .lake/build/bin/session-report check "$RUNNER_TEMP"/report/yaml/2026-01-05/*.yaml
+          cli/.lake/build/bin/session-report build --kind daily --start 2026-01-05 --end 2026-01-06 --raw test/fixtures/raw.json --out "$RUNNER_TEMP/report" --who "Example User" --tz UTC --owners example-org
+          cli/.lake/build/bin/session-report check "$RUNNER_TEMP"/report/yaml/2026-01-05/*.yaml
           .lake/build/bin/same-tables test/fixtures/expected "$RUNNER_TEMP/report/yaml/2026-01-05"
       - name: Package
         run: |
           mkdir -p dist
-          cp .lake/build/bin/session-report dist/session-report-linux-x86_64
+          cp cli/.lake/build/bin/session-report dist/session-report-linux-x86_64
           (cd dist && sha256sum session-report-linux-x86_64 > session-report-linux-x86_64.sha256)
       - uses: actions/upload-artifact@v4
         with:

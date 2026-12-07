@@ -8,7 +8,7 @@ time, action counts, PRs opened and ACUs.
 | Path | What |
 |---|---|
 | `SessionReport/Collect.lean` | `session-report collect`: pages the Devin REST API (`/organizations/<org>/sessions` and the session event listings) over leanCurl with `DEVIN_API_KEY` from the environment and writes `raw.json`, with a completeness flag per listing (an incomplete session search makes `build` refuse to run). |
-| `SessionReport/*.lean` | `session-report`, a Lean 4 exe on [nasa-jpl/L4YAML](https://github.com/nasa-jpl/L4YAML): `build` turns `raw.json` into the Markdown report, the report JSON for the HTML, a tables JSON, and the five YAML tables (typed, schema-checked); `filter` renders the same artifacts for a subset of the projects from a published report's tables (no `raw.json` needed); `yaml` re-exports a tables JSON; `check` re-reads exported tables. |
+| `SessionReport/*.lean`, `cli/` | `session-report`, a Lean 4 exe (the Lake package in `cli/`, over the library package at the root) on [nasa-jpl/L4YAML](https://github.com/nasa-jpl/L4YAML): `build` turns `raw.json` into the Markdown report, the report JSON for the HTML, a tables JSON, and the five YAML tables (typed, schema-checked); `filter` renders the same artifacts for a subset of the projects from a published report's tables (no `raw.json` needed); `yaml` re-exports a tables JSON; `check` re-reads exported tables. |
 | `schemas/session-report/` | The table schemas, human-readable (`SessionReport/Schema.lean` is their executable form). |
 | `session-report/body.html` | Interactive HTML report body, compiled with Devin's `html_artifact_compile` over the report JSON. |
 | `session-report/playbook.md` | The playbook a scheduled session follows. |
@@ -96,7 +96,7 @@ the GitHub Pages index (below). The automation's run list links to the sessions.
 ```sh
 # 0. the exe: release binary (Linux x86-64), or build it (~10 min cold)
 curl -fsSL https://github.com/Open-MBEE/devin-automation/releases/latest/download/session-report-linux-x86_64 -o ~/bin/session-report && chmod +x ~/bin/session-report
-#    fallback: git clone https://github.com/Open-MBEE/devin-automation && cd devin-automation && lake build  → .lake/build/bin/session-report
+#    fallback: git clone https://github.com/Open-MBEE/devin-automation && cd devin-automation/cli && lake build  → cli/.lake/build/bin/session-report
 # 1. collect (DEVIN_API_KEY in the environment; DEVIN_API_BASE defaults to https://api.devin.ai/v3)
 session-report collect --start 2026-11-02 --end 2026-11-09 --tz Europe/Paris --user user-… --org org-… --out ~/report/raw.json
 # 2. build: Markdown + report JSON (for the HTML) + tables JSON + YAML tables, all under --out
@@ -138,11 +138,9 @@ def sessionCount (dir : System.FilePath) : IO Nat := do
 *uses* published reports: the typed tables of `SessionReport/Schema.lean`, `readTables` over a
 `reports/<slug>/` directory or a `tables-<slug>.json`, `writeTables`, and L4YAML's own public root
 `L4YAML.Api`. The umbrella `import SessionReport` additionally brings what computes a report (the
-collector output, the builder, the project filter); import it to build or filter one. Neither root
-imports the libcurl bindings or the command line, so a consumer's code never reaches libcurl and its
-executable needs no libcurl to link or run. Its build still compiles leanCurl's C++ wrapper (Lake
-builds the `extern_lib` of every package a package requires, whatever is imported), so it needs a
-C++ compiler. A consumer
+collector output, the builder, the project filter); import it to build or filter one. The command
+line and its libcurl bindings are a separate Lake package in `cli/`, so this package does not
+require leanCurl and a consumer builds none of it. A consumer
 that documents its API with doc-gen4 gets pages for the modules of the root it imports.
 `Tests/Guards/ApiRoot.lean`, built by `lake build`, checks the root's names and its import closure.
 
@@ -171,7 +169,7 @@ decimals printed per session, so they can differ from the original in the last d
 Tag the commit (`git tag v0.2.0 && git push --tags`): the workflow builds the exe,
 smoke-tests it against `reports/2026-11-02-week`, and attaches
 `session-report-linux-x86_64` (+ `.sha256`) to the release. Bump
-`SessionReport.version` in `SessionReport/Main.lean` in the same commit.
+`SessionReport.version` in `cli/SessionReportCli/Main.lean` in the same commit.
 
 ## Report index (GitHub Pages)
 
