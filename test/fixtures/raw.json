@@ -1,0 +1,53 @@
+{
+  "start": 1767571200,
+  "end": 1767657600,
+  "user": "user-example",
+  "tz": "UTC",
+  "collected": 1767661200,
+  "search_complete": true,
+  "sessions": [
+    {
+      "id": "aaaa1111aaaa1111aaaa1111aaaa1111",
+      "search": "- aaaa1111aaaa1111aaaa1111aaaa1111 | Add a parser for widget files | status=exit | created=1767607200 | updated=1767614400 | devin_mode=normal | origin=webapp | category=feature | acus_consumed=4.96 | pull_requests=https://github.com/example-org/widgets/pull/12[merged]",
+      "status": {
+        "lines": [
+          "[event-0001] 2026-01-05 10:00:00 UTC >>> initial_user_message (message): Add a parser for widget files in example-org/widgets",
+          "[event-0002] 2026-01-05 10:00:05 UTC >>> status_update (status): status: working",
+          "[event-0003] 2026-01-05 10:45:05 UTC >>> status_update (status): status: blocked",
+          "[event-0004] 2026-01-05 11:30:00 UTC >>> status_update (status): status: working",
+          "[event-0005] 2026-01-05 12:00:00 UTC >>> status_update (status): status: finished"
+        ],
+        "complete": true
+      },
+      "prs": {
+        "lines": [
+          "[event-0006] 2026-01-05 10:40:00 UTC >>> pr_created (git): Created PR https://github.com/example-org/widgets/pull/12"
+        ],
+        "complete": true
+      },
+      "actions": {
+        "lines": [
+          "[event-0007] 2026-01-05 10:01:00 UTC >>> shell_process_started (shell): lake build",
+          "[event-0008] 2026-01-05 10:02:00 UTC >>> multi_edit_result (edit): Widgets/Parser.lean"
+        ],
+        "complete": true
+      },
+      "error": null
+    },
+    {
+      "id": "bbbb2222bbbb2222bbbb2222bbbb2222",
+      "search": "- bbbb2222bbbb2222bbbb2222bbbb2222 | Review the widget parser | status=exit | created=1767610800 | updated=1767612600 | devin_mode=lite | origin=api | parent_session_id=aaaa1111aaaa1111aaaa1111aaaa1111 | acus_consumed=5e-01",
+      "status": {
+        "lines": [
+          "[event-0101] 2026-01-05 11:00:00 UTC >>> initial_user_message (message): Review the parser",
+          "[event-0102] 2026-01-05 11:00:10 UTC >>> status_update (status): status: working",
+          "[event-0103] 2026-01-05 11:30:10 UTC >>> status_update (status): status: finished"
+        ],
+        "complete": true
+      },
+      "prs": { "lines": [], "complete": true },
+      "actions": { "lines": [], "complete": true },
+      "error": null
+    }
+  ]
+}

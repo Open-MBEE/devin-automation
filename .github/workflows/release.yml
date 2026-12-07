@@ -25,6 +25,12 @@ jobs:
         run: |
           .lake/build/bin/session-report --version
           .lake/build/bin/session-report check reports/2026-11-02-week/*.yaml
+          # raw collector JSON → fresh tables → re-read against the schema
+          .lake/build/bin/session-report build --kind daily --start 2026-01-05 --end 2026-01-06 --raw test/fixtures/raw.json --out "$RUNNER_TEMP/report" --who "Example User" --tz UTC --owners example-org
+          .lake/build/bin/session-report check "$RUNNER_TEMP"/report/yaml/2026-01-05/*.yaml
+          grep -qx 'sessions: 2' "$RUNNER_TEMP/report/yaml/2026-01-05/report.yaml"
+          grep -q 'working_seconds: 4500' "$RUNNER_TEMP/report/yaml/2026-01-05/sessions.yaml"
+          grep -q 'shell: 1' "$RUNNER_TEMP/report/yaml/2026-01-05/sessions.yaml"
       - name: Package
         run: |
           mkdir -p dist
