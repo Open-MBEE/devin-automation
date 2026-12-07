@@ -1,0 +1,30 @@
+%YAML 1.2
+---
+-
+  day: 2026-01-05
+  session_id: bbbb2222bbbb2222bbbb2222bbbb2222
+  project: (no repository)
+  working_seconds: 1800
+  shell: 0
+  edits: 0
+  reads: 0
+  git: 0
+  mcp: 0
+  devin_messages: 0
+  user_messages: 0
+  web: 0
+  prs_opened: 0
+-
+  day: 2026-01-05
+  session_id: aaaa1111aaaa1111aaaa1111aaaa1111
+  project: widgets
+  working_seconds: 4500
+  shell: 1
+  edits: 1
+  reads: 0
+  git: 0
+  mcp: 0
+  devin_messages: 0
+  user_messages: 0
+  web: 0
+  prs_opened: 1

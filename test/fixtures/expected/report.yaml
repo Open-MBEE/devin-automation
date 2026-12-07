@@ -1,0 +1,14 @@
+%YAML 1.2
+---
+kind: daily
+slug: 2026-01-05
+label: Monday 2026-01-05
+who: Example User
+timezone: UTC
+start: 2026-01-05T00:00:00+00:00
+end: 2026-01-06T00:00:00+00:00
+generated: 2026-01-06T01:00:00+00:00
+days:
+  - 2026-01-05
+sessions: 2
+projects: 2

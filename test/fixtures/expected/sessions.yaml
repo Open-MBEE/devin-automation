@@ -1,0 +1,63 @@
+%YAML 1.2
+---
+-
+  session_id: bbbb2222bbbb2222bbbb2222bbbb2222
+  url: https://app.devin.ai/sessions/bbbb2222bbbb2222bbbb2222bbbb2222
+  title: Review the widget parser
+  project: (no repository)
+  repos:
+    []
+  origin: api
+  parent_session_id: aaaa1111aaaa1111aaaa1111aaaa1111
+  mode: lite
+  category: null
+  status: exit
+  created: 2026-01-05T11:00:00+00:00
+  created_in_window: true
+  acus: 0.500000
+  acus_scope: inWindow
+  working_seconds: 1800
+  shell: 0
+  edits: 0
+  reads: 0
+  git: 0
+  mcp: 0
+  devin_messages: 0
+  user_messages: 0
+  web: 0
+  actions_capped: false
+  prs_opened:
+    []
+-
+  session_id: aaaa1111aaaa1111aaaa1111aaaa1111
+  url: https://app.devin.ai/sessions/aaaa1111aaaa1111aaaa1111aaaa1111
+  title: Add a parser for widget files
+  project: widgets
+  repos:
+    - example-org/widgets
+  origin: webapp
+  parent_session_id: null
+  mode: normal
+  category: feature
+  status: exit
+  created: 2026-01-05T10:00:00+00:00
+  created_in_window: true
+  acus: 4.960000
+  acus_scope: inWindow
+  working_seconds: 4500
+  shell: 1
+  edits: 1
+  reads: 0
+  git: 0
+  mcp: 0
+  devin_messages: 0
+  user_messages: 0
+  web: 0
+  actions_capped: false
+  prs_opened:
+    -
+      url: https://github.com/example-org/widgets/pull/12
+      repo: example-org/widgets
+      number: 12
+      state: merged
+      day: 2026-01-05

@@ -1,0 +1,10 @@
+%YAML 1.2
+---
+-
+  project: (no repository)
+  day: 2026-01-05
+  working_seconds: 1800
+-
+  project: widgets
+  day: 2026-01-05
+  working_seconds: 4500

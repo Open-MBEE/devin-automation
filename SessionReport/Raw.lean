@@ -1,7 +1,6 @@
 module
 
-public import L4YAML.Schema.Api
-public import L4YAML.Schema.Deriving
+public import L4YAML.Api
 public import SessionReport.Time
 public import SessionReport.Str
 

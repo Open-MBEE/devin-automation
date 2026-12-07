@@ -21,14 +21,38 @@ jobs:
           build: true
           test: false
           use-github-cache: true
+      # lean-action saves `.lake` before the next step runs: cache what that step adds.
+      - id: cli-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            cli/.lake
+            .lake/packages/Curl
+          key: cli-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('cli/lake-manifest.json', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: cli-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('cli/lake-manifest.json', 'lake-manifest.json') }}-
+      - name: Build the command line (the package in cli/)
+        run: lake build
+        working-directory: cli
+      # saved here, not in a post step, so a later failure does not lose the build
+      - if: steps.cli-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            cli/.lake
+            .lake/packages/Curl
+          key: ${{ steps.cli-cache.outputs.cache-primary-key }}
       - name: Smoke test
         run: |
-          .lake/build/bin/session-report --version
-          .lake/build/bin/session-report check reports/2026-11-02-week/*.yaml
+          cli/.lake/build/bin/session-report --version
+          cli/.lake/build/bin/session-report check reports/2026-11-02-week/*.yaml
+          # raw collector JSON → fresh tables → re-read against the schema → same values as the expected tables (layout aside)
+          cli/.lake/build/bin/session-report build --kind daily --start 2026-01-05 --end 2026-01-06 --raw test/fixtures/raw.json --out "$RUNNER_TEMP/report" --who "Example User" --tz UTC --owners example-org
+          cli/.lake/build/bin/session-report check "$RUNNER_TEMP"/report/yaml/2026-01-05/*.yaml
+          .lake/build/bin/same-tables test/fixtures/expected "$RUNNER_TEMP/report/yaml/2026-01-05"
       - name: Package
         run: |
           mkdir -p dist
-          cp .lake/build/bin/session-report dist/session-report-linux-x86_64
+          cp cli/.lake/build/bin/session-report dist/session-report-linux-x86_64
           (cd dist && sha256sum session-report-linux-x86_64 > session-report-linux-x86_64.sha256)
       - uses: actions/upload-artifact@v4
         with:
