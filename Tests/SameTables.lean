@@ -19,8 +19,14 @@ open SessionReport
 /-- Relative distance under which two floats are one value: a few thousand rounding units. -/
 def floatTolerance : Float := 1e-12
 
+/-- Equal, both NaN, or both finite and within `floatTolerance`: an infinity is only itself. -/
 def sameFloat (a b : Float) : Bool :=
-  a == b || (a - b).abs ≤ floatTolerance * max a.abs b.abs
+  a == b || (a.isNaN && b.isNaN) ||
+    (a.isFinite && b.isFinite && (a - b).abs ≤ floatTolerance * max a.abs b.abs)
+
+#guard sameFloat 0.3 (3 / 10) && sameFloat 0 0 && sameFloat (0/0) (0/0) && sameFloat (1/0) (1/0)
+#guard !sameFloat 4.96 4.9600001 && !sameFloat (1/0) 4.96 && !sameFloat 4.96 (1/0)
+#guard !sameFloat (1/0) (-1/0) && !sameFloat (0/0) 4.96 && !sameFloat (0/0) (1/0)
 
 def sameRows {α : Type} (same : α → α → Bool) (a b : Array α) : Bool :=
   a.size == b.size && (a.zip b).all fun (x, y) => same x y
