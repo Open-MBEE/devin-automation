@@ -39,7 +39,7 @@ structure Header where
   days : Array String
   sessions : Nat
   projects : Nat
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- Table `project_totals`: one row per project. -/
 structure ProjectTotal where
@@ -53,14 +53,14 @@ structure ProjectTotal where
   actions : Nat
   actions_capped : Bool
   prs_opened : Nat
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- Table `working_by_day`: one row per (project, day) with any working time. -/
 structure WorkingByDay where
   project : String
   day : String
   working_seconds : Nat
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- A pull request opened inside the window. -/
 structure PullRequest where
@@ -69,7 +69,7 @@ structure PullRequest where
   number : Nat
   state : String
   day : String
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- Table `sessions`: one row per session active in the window. -/
 structure Session where
@@ -99,7 +99,7 @@ structure Session where
   web : Nat
   actions_capped : Bool
   prs_opened : Array PullRequest
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- Table `session_days`: one row per (session, day) with activity. -/
 structure SessionDay where
@@ -116,7 +116,7 @@ structure SessionDay where
   user_messages : Nat
   web : Nat
   prs_opened : Nat
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- The `tables` object inside `tables-<slug>.json` (written by `session-report build`). -/
 structure Tables where
@@ -125,7 +125,7 @@ structure Tables where
   working_by_day : Array WorkingByDay
   sessions : Array Session
   session_days : Array SessionDay
-  deriving Repr, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
+  deriving Repr, BEq, L4YAML.Schema.FromYaml, L4YAML.Schema.ToYaml
 
 /-- `tables-<slug>.json` as a whole. -/
 structure ReportFile where
