@@ -3,7 +3,7 @@ module
 public import SessionReport.Build
 public import SessionReport.Filter
 public import SessionReport.Http
-public import L4YAML.Schema.Dump
+public import L4YAML.Api
 
 @[expose] public section
 
